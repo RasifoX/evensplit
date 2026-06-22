@@ -1,0 +1,40 @@
+{
+  "name": "evensplit",
+  "version": "0.1.0",
+  "description": "Self-hosted shared-expense tracker that splits costs and works out who owes whom",
+  "type": "module",
+  "license": "MIT",
+  "author": "rasifox",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "dev": "node --watch dist/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "expenses",
+    "split",
+    "settlement",
+    "sqlite",
+    "express"
+  ],
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
