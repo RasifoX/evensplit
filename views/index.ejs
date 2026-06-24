@@ -1,0 +1,35 @@
+<%- include('partials/header', { title: title }) %>
+
+<h1>Groups</h1>
+
+<% if (locals.error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<% if (groups.length === 0) { %>
+  <p class="empty">No groups yet. Create one below to get started.</p>
+<% } else { %>
+  <ul class="group-list">
+    <% groups.forEach(function (group) { %>
+      <li>
+        <a href="/groups/<%= group.id %>"><%= group.name %></a>
+        <span class="muted"><%= group.currency %></span>
+      </li>
+    <% }); %>
+  </ul>
+<% } %>
+
+<section class="card">
+  <h2>New group</h2>
+  <form method="post" action="/groups">
+    <label>Name
+      <input name="name" required autocomplete="off">
+    </label>
+    <label>Currency
+      <input name="currency" value="USD" maxlength="8" autocomplete="off">
+    </label>
+    <button type="submit">Create group</button>
+  </form>
+</section>
+
+<%- include('partials/footer') %>

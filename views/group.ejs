@@ -1,0 +1,132 @@
+<%- include('partials/header', { title: title }) %>
+
+<p class="crumb"><a href="/">All groups</a></p>
+<h1><%= group.name %> <span class="muted"><%= group.currency %></span></h1>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<section class="cols">
+  <div class="col">
+    <h2>Balances</h2>
+    <% if (members.length === 0) { %>
+      <p class="empty">No members yet.</p>
+    <% } else { %>
+      <table class="balances">
+        <thead>
+          <tr><th>Member</th><th>Paid</th><th>Share</th><th>Balance</th></tr>
+        </thead>
+        <tbody>
+          <% summary.balances.forEach(function (row) { %>
+            <tr>
+              <td><%= row.member.name %></td>
+              <td class="num"><%= fmt(row.paid) %></td>
+              <td class="num"><%= fmt(row.owed) %></td>
+              <td class="num <%= row.net > 0 ? 'pos' : (row.net < 0 ? 'neg' : '') %>"><%= fmt(row.net) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <p class="muted">A positive balance means the group owes that person.</p>
+    <% } %>
+
+    <form method="post" action="/groups/<%= group.id %>/members" class="inline">
+      <input name="name" placeholder="Add a member" required autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="col">
+    <h2>Settle up</h2>
+    <% if (summary.transfers.length === 0) { %>
+      <p class="empty">Everyone is square.</p>
+    <% } else { %>
+      <ul class="transfers">
+        <% summary.transfers.forEach(function (transfer) { %>
+          <li>
+            <strong><%= memberName(transfer.from) %></strong> pays
+            <strong><%= memberName(transfer.to) %></strong>
+            <span class="num"><%= group.currency %> <%= fmt(transfer.amount) %></span>
+          </li>
+        <% }); %>
+      </ul>
+      <p><a href="/groups/<%= group.id %>/settle">Printable summary</a></p>
+    <% } %>
+  </div>
+</section>
+
+<h2>Expenses</h2>
+<% if (expenses.length === 0) { %>
+  <p class="empty">No expenses recorded.</p>
+<% } else { %>
+  <table class="expenses">
+    <thead>
+      <tr><th>Description</th><th>Paid by</th><th>Split</th><th>Amount</th></tr>
+    </thead>
+    <tbody>
+      <% expenses.forEach(function (expense) { %>
+        <tr>
+          <td><%= expense.description %></td>
+          <td><%= expense.payerName %></td>
+          <td><%= expense.method %></td>
+          <td class="num"><%= group.currency %> <%= fmt(expense.amount) %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>
+
+<h2>Add an expense</h2>
+<% if (members.length === 0) { %>
+  <p class="empty">Add some members first.</p>
+<% } else { %>
+  <form method="post" action="/groups/<%= group.id %>/expenses" class="card expense-form">
+    <div class="fields">
+      <label>Description
+        <input name="description" required autocomplete="off">
+      </label>
+      <label>Amount (<%= group.currency %>)
+        <input name="amount" required placeholder="0.00" autocomplete="off">
+      </label>
+      <label>Paid by
+        <select name="payerId" required>
+          <% members.forEach(function (member) { %>
+            <option value="<%= member.id %>"><%= member.name %></option>
+          <% }); %>
+        </select>
+      </label>
+      <label>Split
+        <select name="method" id="method">
+          <% methods.forEach(function (method) { %>
+            <option value="<%= method %>"><%= method %></option>
+          <% }); %>
+        </select>
+      </label>
+    </div>
+
+    <table class="split-table">
+      <thead>
+        <tr><th>Include</th><th>Member</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <% members.forEach(function (member) { %>
+          <tr>
+            <td><input type="checkbox" name="members" value="<%= member.id %>" checked></td>
+            <td><%= member.name %></td>
+            <td><input class="value-input" name="value_<%= member.id %>" autocomplete="off"></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <p class="muted">
+      Equal ignores the value column. Shares take whole numbers, percent takes numbers
+      that add to 100, exact takes amounts in <%= group.currency %>.
+    </p>
+
+    <button type="submit">Add expense</button>
+  </form>
+  <script src="/expense-form.js"></script>
+<% } %>
+
+<%- include('partials/footer') %>

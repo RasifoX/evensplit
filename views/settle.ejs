@@ -1,0 +1,40 @@
+<%- include('partials/header', { title: title }) %>
+
+<div class="print-actions no-print">
+  <a href="/groups/<%= group.id %>">Back to group</a>
+  <button type="button" onclick="window.print()">Print</button>
+</div>
+
+<h1>Settlement for <%= group.name %></h1>
+<p class="muted">Printed <%= new Date().toISOString().slice(0, 10) %></p>
+
+<h2>Balances</h2>
+<table class="balances">
+  <thead>
+    <tr><th>Member</th><th>Balance</th></tr>
+  </thead>
+  <tbody>
+    <% summary.balances.forEach(function (row) { %>
+      <tr>
+        <td><%= row.member.name %></td>
+        <td class="num"><%= group.currency %> <%= fmt(row.net) %></td>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>
+
+<h2>Payments</h2>
+<% if (summary.transfers.length === 0) { %>
+  <p>Everyone is settled up. No payments needed.</p>
+<% } else { %>
+  <ol class="transfers">
+    <% summary.transfers.forEach(function (transfer) { %>
+      <li>
+        <%= memberName(transfer.from) %> pays <%= memberName(transfer.to) %>
+        <%= group.currency %> <%= fmt(transfer.amount) %>
+      </li>
+    <% }); %>
+  </ol>
+<% } %>
+
+<%- include('partials/footer') %>
